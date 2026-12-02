@@ -40,3 +40,17 @@ Las dependencias funcionales no triviales identificadas son las siguientes. UNIT
 La tabla original ya cumple la primera forma normal, porque todos sus valores son atómicos y UNITID funciona como llave primaria. También cumple la segunda forma normal, porque la llave tiene un solo atributo y no puede haber dependencias parciales. No cumple la tercera forma normal por la dependencia transitiva UNITID → STABBR → ST_FIPS, así que se crea la tabla estado y en institucion solo se conserva STABBR como llave foránea. Los códigos de CONTROL se llevan a la tabla tipo_control con su descripción, para no repetir el significado del código en cada institución. CONTROL_PEPS se elimina porque representa el mismo concepto que CONTROL con información inconsistente, y se conserva CONTROL por provenir de IPEDS, la fuente oficial. El esquema resultante está en forma normal de Boyce-Codd, porque en cada tabla todos los determinantes son llaves candidatas: en estado, tanto STABBR como ST_FIPS son llaves, y en tipo_control, institucion e indicador el único determinante es la llave primaria. Por último, como el esquema está en forma normal de Boyce-Codd y no tiene dependencias multivaluadas no triviales, también cumple la cuarta forma normal.
 
 Para crear el esquema normalizado se usa el script crear_esquema.sql, que crea el esquema normalizado y sus cuatro tablas con sus llaves primarias, llaves foráneas y restricciones. El script cargar_esquema.sql llena las tablas a partir de staging.institucion: inserta los 59 estados distintos, los tres tipos de control con su descripción, las 6,272 instituciones y sus 6,272 registros de indicadores. Para ejecutarlos, después de completar la etapa 2, se corre primero crear_esquema.sql y luego cargar_esquema.sql en la base college_scorecard.
+
+El objetivo es comparar el costo, la deuda y el ingreso de los egresados según el tipo de institución. Las consultas están en scripts/analisis_resultados.sql y usan filtrado, agrupamiento, agregaciones, funciones de ventana (NTILE, ROW_NUMBER y RANK) y dos atributos enriquecidos: deuda sobre ingreso e ingreso sobre deuda.
+
+| Tipo | Costo promedio | Deuda promedio | Ingreso promedio | Deuda / ingreso | En el 25 % de menor ingreso | En el 25 % de mayor ingreso |
+|---|---:|---:|---:|---:|---:|---:|
+| Pública | 20,466 | 14,299 | 52,386 | 0.28 | 7.3 % | 22.2 % |
+| Privada sin fines de lucro | 52,534 | 21,489 | 60,858 | 0.38 | 8.7 % | 49.0 % |
+| Privada con fines de lucro | 34,356 | 12,462 | 39,717 | 0.32 | 56.7 % | 9.2 % |
+
+Las públicas tienen la mejor relación entre deuda e ingreso. Las privadas sin fines de lucro tienen los ingresos más altos, pero también la mayor deuda. Las privadas con fines de lucro cuestan más que las públicas y más de la mitad está entre las instituciones con egresados de menores ingresos.
+
+Al ordenar las instituciones de cada tipo por ingreso sobre deuda, las primeras son United States Merchant Marine Academy entre las públicas, New Community Career & Technical Institute entre las privadas sin fines de lucro e Industrial Management Training Institute entre las privadas con fines de lucro. Por estado, el ingreso promedio más alto está en Massachusetts (64,686), seguido de Connecticut y Nueva York.
+
+En conclusión, el tipo de institución sí se relaciona con el costo, la deuda y el ingreso de los egresados, aunque dentro de cada tipo hay diferencias grandes entre instituciones.
