@@ -54,3 +54,7 @@ Las públicas tienen la mejor relación entre deuda e ingreso. Las privadas sin 
 Al ordenar las instituciones de cada tipo por ingreso sobre deuda, las primeras son United States Merchant Marine Academy entre las públicas, New Community Career & Technical Institute entre las privadas sin fines de lucro e Industrial Management Training Institute entre las privadas con fines de lucro. Por estado, el ingreso promedio más alto está en Massachusetts (64,686), seguido de Connecticut y Nueva York.
 
 En conclusión, el tipo de institución sí se relaciona con el costo, la deuda y el ingreso de los egresados, aunque dentro de cada tipo hay diferencias grandes entre instituciones.
+
+La API está en api/main.py y permite hacer operaciones CRUD sobre las tablas estado, tipo_control, institucion e indicador.
+
+Para configurar el entorno se instalan con pip las librerías fastapi, uvicorn y psycopg2-binary, y se define la variable de entorno DATABASE_URL con la dirección de la base college_scorecard. Para ejecutar el servicio se corre uvicorn con la aplicación api.main:app desde la carpeta del repositorio. Para consumir la API se abre http://127.0.0.1:8000/docs en el navegador, donde se pueden probar las operaciones GET, POST, PUT y DELETE de las rutas /estados, /tipos-control, /instituciones e /indicadores.
